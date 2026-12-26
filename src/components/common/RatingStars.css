@@ -1,0 +1,43 @@
+.rating-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(4px);
+  padding: 0.2rem 0.45rem;
+  border-radius: var(--radius-xs);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--color-ink);
+  box-shadow: var(--shadow-xs);
+}
+
+.rating-chip-star {
+  color: var(--color-success);
+  fill: var(--color-success);
+}
+
+.rating-chip-divider {
+  color: var(--color-border-strong);
+  font-weight: 400;
+}
+
+.rating-chip-count {
+  color: var(--color-ink-secondary);
+  font-weight: 600;
+}
+
+.rating-stars-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.rating-star-filled {
+  color: var(--color-accent-gold);
+  fill: var(--color-accent-gold);
+}
+
+.rating-star-empty {
+  color: var(--color-border-strong);
+}

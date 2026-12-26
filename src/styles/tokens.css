@@ -1,0 +1,99 @@
+/* STYLEHUB Design Tokens — Editorial Fashion Aesthetic */
+:root {
+  /* Brand Palette */
+  --color-primary: #ff3f6c;
+  --color-primary-hover: #e62e5b;
+  --color-primary-active: #cc224d;
+  --color-primary-soft: #fff0f4;
+  --color-primary-border: #ffc2d1;
+
+  /* Neutrals */
+  --color-bg: #ffffff;
+  --color-surface: #f7f7f9;
+  --color-surface-alt: #f2f3f6;
+  --color-surface-hover: #eceef2;
+  --color-border: #e5e7ec;
+  --color-border-strong: #d0d4de;
+
+  /* Typography Ink */
+  --color-ink: #1a1d24;
+  --color-ink-secondary: #4a4f5c;
+  --color-ink-muted: #767c8c;
+  --color-ink-subtle: #9aa0ae;
+  --color-ink-inverse: #ffffff;
+
+  /* Semantic Accents */
+  --color-success: #0d9468;
+  --color-success-soft: #e9f7f2;
+  --color-warning: #d97706;
+  --color-warning-soft: #fef6e7;
+  --color-danger: #dc2626;
+  --color-danger-soft: #fef2f2;
+  --color-info: #2563eb;
+  --color-info-soft: #eff6ff;
+  --color-accent-gold: #c99a45;
+  --color-discount: #ff5722;
+
+  /* Typography Families */
+  --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* Font Sizes */
+  --text-xs: 0.75rem;      /* 12px */
+  --text-sm: 0.8125rem;    /* 13px */
+  --text-base: 0.875rem;   /* 14px */
+  --text-md: 0.9375rem;    /* 15px */
+  --text-lg: 1.0625rem;    /* 17px */
+  --text-xl: 1.25rem;      /* 20px */
+  --text-2xl: 1.5rem;      /* 24px */
+  --text-3xl: 1.875rem;    /* 30px */
+  --text-4xl: 2.5rem;      /* 40px */
+  --text-5xl: 3.25rem;     /* 52px */
+
+  /* Spacing Scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+
+  /* Layout */
+  --container-max: 1400px;
+  --header-height: 72px;
+  --announcement-height: 36px;
+
+  /* Border Radius */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(26, 29, 36, 0.05);
+  --shadow-sm: 0 2px 8px rgba(26, 29, 36, 0.06);
+  --shadow-md: 0 8px 24px rgba(26, 29, 36, 0.08);
+  --shadow-lg: 0 16px 40px rgba(26, 29, 36, 0.12);
+  --shadow-header: 0 2px 12px rgba(26, 29, 36, 0.06);
+
+  /* Transitions */
+  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-base: 220ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 360ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Z-Index Scale */
+  --z-dropdown: 40;
+  --z-sticky: 50;
+  --z-header: 60;
+  --z-overlay: 80;
+  --z-drawer: 90;
+  --z-modal: 100;
+  --z-toast: 120;
+}

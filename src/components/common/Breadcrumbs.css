@@ -1,0 +1,26 @@
+.breadcrumbs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  font-size: var(--text-xs);
+  color: var(--color-ink-muted);
+  padding-block: var(--space-4);
+}
+
+.breadcrumbs a {
+  transition: color var(--transition-fast);
+}
+
+.breadcrumbs a:hover {
+  color: var(--color-primary);
+}
+
+.breadcrumbs-sep {
+  color: var(--color-ink-subtle);
+}
+
+.breadcrumbs-current {
+  color: var(--color-ink);
+  font-weight: 600;
+}
