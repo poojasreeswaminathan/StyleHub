@@ -1,0 +1,203 @@
+.tee-mockup-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 35%, #ffffff 0%, #f5f6fa 100%);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  padding: var(--space-6) var(--space-4) var(--space-5);
+  user-select: none;
+  touch-action: none;
+  position: relative;
+}
+
+.tee-mockup-frame {
+  position: relative;
+  width: 100%;
+  max-width: 470px;
+  aspect-ratio: 420 / 500;
+}
+
+.tee-mockup-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.tee-print-area {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 6px;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.tee-print-area.show-guide {
+  border: 1.5px dashed rgba(255, 63, 108, 0.55);
+  background: rgba(255, 63, 108, 0.025);
+}
+
+.tee-print-label {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.625rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgba(255, 63, 108, 0.85);
+  background: rgba(255, 255, 255, 0.85);
+  padding: 1px 7px;
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.tee-empty-hint {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: var(--space-4);
+  pointer-events: none;
+}
+
+.tee-empty-hint span {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--color-ink-muted);
+  background: rgba(255, 255, 255, 0.82);
+  padding: 0.45rem 0.7rem;
+  border-radius: var(--radius-sm);
+  border: 1px dashed var(--color-border-strong);
+  max-width: 180px;
+  line-height: 1.4;
+}
+
+.tee-element {
+  position: absolute;
+  cursor: grab;
+  touch-action: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border: 1.5px solid transparent;
+  border-radius: 6px;
+  transition: border-color 120ms ease;
+}
+
+.tee-element:active {
+  cursor: grabbing;
+}
+
+.tee-element:hover {
+  border-color: rgba(255, 63, 108, 0.45);
+}
+
+.tee-element.is-selected {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px rgba(255, 63, 108, 0.14);
+}
+
+.tee-element-text {
+  width: 100%;
+  text-align: center;
+  line-height: 1.15;
+  word-break: break-word;
+  white-space: pre-wrap;
+  pointer-events: none;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.tee-element-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.tee-el-badge-drag,
+.tee-el-btn-delete,
+.tee-el-btn-resize {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  z-index: 4;
+}
+
+.tee-el-badge-drag {
+  top: -11px;
+  left: -11px;
+  background: var(--color-ink);
+  color: #fff;
+  pointer-events: none;
+}
+
+.tee-el-btn-delete {
+  top: -11px;
+  right: -11px;
+  background: #dc2626;
+  color: #fff;
+  cursor: pointer;
+}
+
+.tee-el-btn-delete:hover {
+  background: #b91c1c;
+  transform: scale(1.08);
+}
+
+.tee-el-btn-resize {
+  bottom: -11px;
+  right: -11px;
+  background: var(--color-primary);
+  color: #fff;
+  cursor: nwse-resize;
+  touch-action: none;
+}
+
+.tee-el-btn-resize:hover {
+  background: var(--color-primary-hover);
+  transform: scale(1.08);
+}
+
+.tee-stage-caption {
+  margin-top: var(--space-4);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: var(--text-xs);
+  color: var(--color-ink-secondary);
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  padding: 0.35rem 0.85rem;
+  text-align: center;
+}
+
+.tee-caption-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1px solid #cbd5e1;
+  flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .tee-mockup-stage {
+    padding: var(--space-4) var(--space-2);
+    border-radius: var(--radius-lg);
+  }
+  .tee-stage-caption {
+    font-size: 0.68rem;
+  }
+}

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ShoppingBag,
@@ -17,6 +17,12 @@ import { useWishlist } from '../../context/WishlistContext';
 import { useUI } from '../../context/UIContext';
 import { formatINR } from '../../utils/formatters';
 import { INITIAL_COUPONS } from '../../data/coupons';
+import { CUSTOM_TSHIRT_COLORS, resolveCartProduct } from '../../data/customTshirt';
+import { fetchPublishedCustomTshirts } from '../../services/customProductService';
+import { CustomTshirtProduct } from '../../types/customProduct';
+import { useAuth } from '../../context/AuthContext';
+import { saveCustomerDesign } from '../../services/customerDesignService';
+import { renderCustomTeePreview } from '../../utils/renderCustomTeePreview';
 import { Breadcrumbs } from '../../components/common/Breadcrumbs';
 import { Button } from '../../components/common/Button';
 import { EmptyState } from '../../components/common/EmptyState';
@@ -33,13 +39,94 @@ export const BagPage: React.FC = () => {
     updateQuantity,
     updateSize,
     removeFromCart,
+    attachSavedDesignId,
     applyCoupon,
     removeCoupon,
     getCouponDiscount,
   } = useCart();
-  const { products } = useCatalog();
+  const { products, refreshCatalog } = useCatalog();
+  const { user } = useAuth();
   const { toggleWishlist, isWishlisted } = useWishlist();
   const { showToast } = useUI();
+  const syncingRef = useRef<Set<string>>(new Set());
+  const [customProductsMap, setCustomProductsMap] = useState<Map<string, CustomTshirtProduct>>(
+    new Map()
+  );
+
+  useEffect(() => {
+    refreshCatalog().catch(() => {});
+    fetchPublishedCustomTshirts()
+      .then((list) => {
+        setCustomProductsMap(new Map(list.map((p) => [p.id, p])));
+      })
+      .catch(() => {});
+  }, [refreshCatalog]);
+
+  // Automatically sync any customer-created custom cart items that do not yet have a savedDesignId
+  useEffect(() => {
+    const unsynced = items.filter(
+      (i) =>
+        i.custom &&
+        !i.custom.savedDesignId &&
+        ((i.custom.frontElements?.length || 0) > 0 || (i.custom.backElements?.length || 0) > 0) &&
+        !syncingRef.current.has(i.custom.customId)
+    );
+    if (unsynced.length === 0) return;
+
+    unsynced.forEach(async (item) => {
+      const c = item.custom!;
+      syncingRef.current.add(c.customId);
+      try {
+        const colorObj =
+          CUSTOM_TSHIRT_COLORS.find(
+            (col) => col.name.toLowerCase() === c.colorName.toLowerCase()
+          ) || {
+            id: c.colorName.toLowerCase(),
+            name: c.colorName,
+            hex: c.colorHex,
+            shade: c.colorHex,
+            highlight: c.colorHex,
+            stroke: '#d0d5dd',
+            isLight: c.colorHex.toLowerCase() === '#ffffff',
+            defaultTextColor: '#1a1d24',
+          };
+        const [frontUrl, backUrl] = await Promise.all([
+          renderCustomTeePreview(colorObj, 'front', c.frontElements || [], {
+            width: 648,
+            height: 864,
+            showBadge: false,
+          }),
+          renderCustomTeePreview(colorObj, 'back', c.backElements || [], {
+            width: 648,
+            height: 864,
+            showBadge: false,
+          }),
+        ]);
+        const saved = await saveCustomerDesign({
+          customerUserId: user?.id,
+          customerName: user?.name || 'Guest Designer',
+          customerEmail: user?.email,
+          customProductId: c.customProductId,
+          customProductName: c.customProductName || 'STYLEHUB Studio Combed Cotton Tee',
+          colorName: c.colorName,
+          colorHex: c.colorHex,
+          size: item.size,
+          frontElements: c.frontElements || [],
+          backElements: c.backElements || [],
+          printSettings: { dpi: 300, selectedSize: item.size },
+          frontPreviewDataUrl: frontUrl,
+          backPreviewDataUrl: backUrl,
+          basePrice: c.basePrice,
+          customizationCharge: c.customizationCharge,
+          totalPrice: c.unitPrice,
+          status: 'Added to Bag',
+        });
+        attachSavedDesignId(c.customId, saved.id);
+      } catch {
+        syncingRef.current.delete(c.customId);
+      }
+    });
+  }, [items, user, attachSavedDesignId]);
 
   const [couponInput, setCouponInput] = useState('');
   const [couponFeedback, setCouponFeedback] = useState<{ ok: boolean; msg: string } | null>(null);
@@ -47,11 +134,26 @@ export const BagPage: React.FC = () => {
   const enrichedItems = useMemo(() => {
     return items
       .map((item) => {
-        const product = products.find((p) => p.id === item.productId);
-        return product ? { ...item, product } : null;
+        const product = resolveCartProduct(item, products);
+        if (!product) return null;
+        let availableStock = product.inStock ? product.stockCount : 0;
+        if (item.custom?.customProductId) {
+          const customProd = customProductsMap.get(item.custom.customProductId);
+          if (customProd) {
+            availableStock = customProd.isInStock ? customProd.stockCount : 0;
+          }
+        }
+        const isOutOfStock = availableStock <= 0;
+        const exceedsStock = !isOutOfStock && item.quantity > availableStock;
+        return { ...item, product, availableStock, isOutOfStock, exceedsStock };
       })
       .filter((x): x is NonNullable<typeof x> => Boolean(x));
-  }, [items, products]);
+  }, [items, products, customProductsMap]);
+
+  const hasStockIssues = useMemo(
+    () => enrichedItems.some((i) => i.isOutOfStock || i.exceedsStock),
+    [enrichedItems]
+  );
 
   const totals = useMemo(() => {
     const totalMrp = enrichedItems.reduce((s, i) => s + i.product.mrp * i.quantity, 0);
@@ -134,12 +236,14 @@ export const BagPage: React.FC = () => {
           </div>
 
           <div className="bag-items-list">
-            {enrichedItems.map((item) => (
+            {enrichedItems.map((item) => {
+              const targetHref = item.custom ? '/customize' : `/product/${item.product.slug}`;
+              return (
               <div
                 key={`${item.productId}-${item.size}-${item.color}`}
                 className="bag-item"
               >
-                <Link to={`/product/${item.product.slug}`}>
+                <Link to={targetHref}>
                   <img
                     src={item.product.images[0]}
                     alt={item.product.name}
@@ -161,13 +265,50 @@ export const BagPage: React.FC = () => {
 
                 <div className="bag-item-info">
                   <div>
-                    <div className="bag-item-brand">{item.product.brand}</div>
-                    <Link to={`/product/${item.product.slug}`} className="bag-item-name">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                      <span className="bag-item-brand">{item.product.brand}</span>
+                      {item.custom && (
+                        <span className="badge badge-primary badge-pill">Custom Design</span>
+                      )}
+                    </div>
+                    <Link to={targetHref} className="bag-item-name">
                       {item.product.name}
                     </Link>
                     <p style={{ fontSize: 'var(--text-xs)', color: 'var(--color-ink-muted)', marginTop: 2 }}>
                       Color: {item.color}
                     </p>
+                    {(item.isOutOfStock || item.exceedsStock) && (
+                      <p
+                        role="alert"
+                        style={{
+                          fontSize: 'var(--text-xs)',
+                          fontWeight: 700,
+                          color: 'var(--color-danger)',
+                          marginTop: 4,
+                        }}
+                      >
+                        {item.isOutOfStock
+                          ? 'Out of Stock — remove this item to proceed with checkout.'
+                          : `Only ${item.availableStock} unit(s) left in stock — reduce quantity.`}
+                      </p>
+                    )}
+                    {item.custom && (
+                      <p
+                        style={{
+                          fontSize: 'var(--text-xs)',
+                          color: 'var(--color-ink-secondary)',
+                          marginTop: 4,
+                          background: 'var(--color-surface)',
+                          padding: '0.3rem 0.55rem',
+                          borderRadius: 'var(--radius-xs)',
+                          border: '1px solid var(--color-border)',
+                        }}
+                      >
+                        <strong>Design:</strong> {item.custom.elementsSummary} · Base{' '}
+                        {formatINR(item.custom.basePrice)} + Custom{' '}
+                        {formatINR(item.custom.customizationCharge)}
+                      </p>
+                    )}
                   </div>
 
                   <div className="bag-item-controls">
@@ -209,22 +350,24 @@ export const BagPage: React.FC = () => {
                       </button>
                     </div>
 
-                    <button
-                      type="button"
-                      className="btn-ghost"
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 4,
-                        fontSize: 'var(--text-xs)',
-                        fontWeight: 600,
-                      }}
-                      onClick={() =>
-                        handleMoveToWishlist(item.productId, item.size, item.color)
-                      }
-                    >
-                      <Heart size={13} /> Save for later
-                    </button>
+                    {!item.custom && (
+                      <button
+                        type="button"
+                        className="btn-ghost"
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 4,
+                          fontSize: 'var(--text-xs)',
+                          fontWeight: 600,
+                        }}
+                        onClick={() =>
+                          handleMoveToWishlist(item.productId, item.size, item.color)
+                        }
+                      >
+                        <Heart size={13} /> Save for later
+                      </button>
+                    )}
                   </div>
 
                   <div className="bag-item-prices tabular-nums">
@@ -244,7 +387,8 @@ export const BagPage: React.FC = () => {
                   </div>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 
@@ -351,14 +495,29 @@ export const BagPage: React.FC = () => {
             </div>
           </div>
 
+          {hasStockIssues && (
+            <p
+              role="alert"
+              style={{
+                fontSize: 'var(--text-xs)',
+                fontWeight: 700,
+                color: 'var(--color-danger)',
+                marginTop: '0.85rem',
+              }}
+            >
+              Some items in your bag are out of stock or exceed available quantity. Remove or adjust
+              them to continue.
+            </p>
+          )}
           <Button
             size="lg"
             fullWidth
+            disabled={hasStockIssues}
             style={{ marginTop: '1.25rem' }}
             rightIcon={<ArrowRight size={17} />}
             onClick={() => navigate('/checkout')}
           >
-            Place Order
+            {hasStockIssues ? 'Unavailable Items in Bag' : 'Place Order'}
           </Button>
         </aside>
       </div>

@@ -43,11 +43,59 @@ export interface Product {
   reviews?: ProductReview[];
 }
 
+export interface CustomDesignElement {
+  id: string;
+  side: 'front' | 'back';
+  type: 'text' | 'image' | 'sticker';
+  /** Percentage coordinates relative to the print area box (0-100) */
+  x: number;
+  y: number;
+  /** Width as percentage of print area width (10-100) */
+  width: number;
+  /** Optional height as percentage of print area height (computed/preserved for images) */
+  height: number;
+  rotation: number;
+  // Text fields
+  text?: string;
+  fontFamily?: string;
+  fontSize?: number;
+  color?: string;
+  fontWeight?: '400' | '600' | '800';
+  fontStyle?: 'normal' | 'italic';
+  // Image / logo fields
+  src?: string;
+  originalSrc?: string;
+  bgRemoved?: boolean;
+  fileName?: string;
+  // Sticker fields
+  stickerId?: string;
+  stickerLabel?: string;
+}
+
+export interface CustomTshirtData {
+  customId: string;
+  savedDesignId?: string;
+  customProductId?: string;
+  customProductName?: string;
+  colorName: string;
+  colorHex: string;
+  basePrice: number;
+  customizationCharge: number;
+  unitPrice: number;
+  mrp: number;
+  frontElements: CustomDesignElement[];
+  backElements: CustomDesignElement[];
+  elementsSummary: string;
+  previewDataUrl: string;
+  createdAt: string;
+}
+
 export interface CartItem {
   productId: string;
   size: string;
   color: string;
   quantity: number;
+  custom?: CustomTshirtData;
 }
 
 export interface Address {
@@ -85,6 +133,9 @@ export interface OrderItem {
   quantity: number;
   price: number;
   mrp: number;
+  isCustom?: boolean;
+  customSummary?: string;
+  savedDesignId?: string;
 }
 
 export interface Order {

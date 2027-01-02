@@ -34,6 +34,9 @@ import {
   verifyRazorpayPayment,
 } from '../../services/paymentService';
 import { FREE_DELIVERY_THRESHOLD, DELIVERY_CHARGE } from '../Bag/BagPage';
+import { resolveCartProduct } from '../../data/customTshirt';
+import { fetchPublishedCustomTshirts } from '../../services/customProductService';
+import { CustomTshirtProduct } from '../../types/customProduct';
 import { Breadcrumbs } from '../../components/common/Breadcrumbs';
 import { Button } from '../../components/common/Button';
 import { EmptyState } from '../../components/common/EmptyState';
@@ -101,10 +104,20 @@ const PAYMENT_METHODS: PaymentMethodMeta[] = [
 
 export const CheckoutPage: React.FC = () => {
   const { items, appliedCouponCode, getCouponDiscount, clearCart } = useCart();
-  const { products } = useCatalog();
+  const { products, refreshCatalog } = useCatalog();
   const { addresses, addAddress, user } = useAuth();
   const { recordOrder } = useOrders();
   const { showToast } = useUI();
+  const [customProductsMap, setCustomProductsMap] = useState<Map<string, CustomTshirtProduct>>(
+    new Map()
+  );
+
+  useEffect(() => {
+    refreshCatalog().catch(() => {});
+    fetchPublishedCustomTshirts()
+      .then((list) => setCustomProductsMap(new Map(list.map((p) => [p.id, p]))))
+      .catch(() => {});
+  }, [refreshCatalog]);
 
   const [selectedAddrId, setSelectedAddrId] = useState<string>(
     addresses.find((a) => a.isDefault)?.id || addresses[0]?.id || 'new'
@@ -153,11 +166,24 @@ export const CheckoutPage: React.FC = () => {
     () =>
       items
         .map((i) => {
-          const product = products.find((p) => p.id === i.productId);
-          return product ? { ...i, product } : null;
+          const product = resolveCartProduct(i, products);
+          if (!product) return null;
+          let availableStock = product.inStock ? product.stockCount : 0;
+          if (i.custom?.customProductId) {
+            const cp = customProductsMap.get(i.custom.customProductId);
+            if (cp) availableStock = cp.isInStock ? cp.stockCount : 0;
+          }
+          const isOutOfStock = availableStock <= 0;
+          const exceedsStock = !isOutOfStock && i.quantity > availableStock;
+          return { ...i, product, availableStock, isOutOfStock, exceedsStock };
         })
         .filter((x): x is NonNullable<typeof x> => Boolean(x)),
-    [items, products]
+    [items, products, customProductsMap]
+  );
+
+  const hasStockIssues = useMemo(
+    () => enrichedItems.some((i) => i.isOutOfStock || i.exceedsStock),
+    [enrichedItems]
   );
 
   const totals = useMemo(() => {
@@ -227,6 +253,14 @@ export const CheckoutPage: React.FC = () => {
 
   const handlePlaceOrder = async () => {
     if (isProcessing) return;
+    if (hasStockIssues) {
+      setPaymentFeedback({
+        type: 'error',
+        title: 'Stock Unavailable',
+        message: 'One or more items in your bag are out of stock or exceed available quantity.',
+      });
+      return;
+    }
     setPaymentFeedback(null);
 
     const shippingAddress = resolveShippingAddress();
@@ -242,6 +276,14 @@ export const CheckoutPage: React.FC = () => {
       quantity: i.quantity,
       price: i.product.price,
       mrp: i.product.mrp,
+      ...(i.custom
+        ? {
+            isCustom: true,
+            customSummary: i.custom.elementsSummary,
+            savedDesignId: i.custom.savedDesignId,
+            customProductId: i.custom.customProductId,
+          }
+        : {}),
     }));
 
     setIsProcessing(true);
@@ -259,6 +301,7 @@ export const CheckoutPage: React.FC = () => {
 
         recordOrder(res.order);
         clearCart();
+        refreshCatalog().catch(() => {});
         setConfirmedOrder(res.order);
         window.scrollTo({ top: 0, behavior: 'smooth' });
         showToast(
@@ -304,6 +347,7 @@ export const CheckoutPage: React.FC = () => {
 
             recordOrder(verification.order);
             clearCart();
+            refreshCatalog().catch(() => {});
             setConfirmedOrder(verification.order);
             window.scrollTo({ top: 0, behavior: 'smooth' });
             showToast(`Payment verified! Order ${verification.order.id} confirmed.`, 'success');
@@ -785,7 +829,14 @@ export const CheckoutPage: React.FC = () => {
                   style={{ width: 46, height: 60, objectFit: 'cover', borderRadius: 6 }}
                 />
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: '0.75rem', fontWeight: 700 }}>{i.product.brand}</div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                    <span style={{ fontSize: '0.75rem', fontWeight: 700 }}>{i.product.brand}</span>
+                    {i.custom && (
+                      <span className="badge badge-primary" style={{ fontSize: '0.6rem', padding: '1px 6px' }}>
+                        Custom
+                      </span>
+                    )}
+                  </div>
                   <div
                     style={{
                       fontSize: '0.72rem',
@@ -798,8 +849,22 @@ export const CheckoutPage: React.FC = () => {
                     {i.product.name}
                   </div>
                   <div style={{ fontSize: '0.7rem', color: 'var(--color-ink-muted)' }}>
-                    Size {i.size} · Qty {i.quantity}
+                    Size {i.size} · Color {i.color} · Qty {i.quantity}
                   </div>
+                  {i.custom && (
+                    <div
+                      style={{
+                        fontSize: '0.66rem',
+                        color: 'var(--color-ink-secondary)',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                      }}
+                      title={i.custom.elementsSummary}
+                    >
+                      {i.custom.elementsSummary}
+                    </div>
+                  )}
                 </div>
                 <strong className="tabular-nums" style={{ fontSize: '0.8rem' }}>
                   {formatINR(i.product.price * i.quantity)}
@@ -840,10 +905,24 @@ export const CheckoutPage: React.FC = () => {
             </div>
           </div>
 
+          {hasStockIssues && (
+            <p
+              role="alert"
+              style={{
+                fontSize: 'var(--text-xs)',
+                fontWeight: 700,
+                color: 'var(--color-danger)',
+                marginTop: '0.85rem',
+              }}
+            >
+              One or more items in your order are out of stock or exceed available stock. Please
+              return to your bag and remove unavailable items.
+            </p>
+          )}
           <Button
             size="lg"
             fullWidth
-            disabled={isProcessing}
+            disabled={isProcessing || hasStockIssues}
             style={{ marginTop: '1.25rem' }}
             leftIcon={
               isProcessing ? (

@@ -153,6 +153,16 @@ export const Header: React.FC = () => {
             ))}
             <div className="nav-item">
               <Link
+                to="/customize"
+                className={`nav-link ${isActivePath('/customize') ? 'is-active' : ''}`}
+                style={{ whiteSpace: 'nowrap' }}
+              >
+                Customize
+                <span className="nav-badge-new">NEW</span>
+              </Link>
+            </div>
+            <div className="nav-item">
+              <Link
                 to="/about"
                 className={`nav-link ${isActivePath('/about') ? 'is-active' : ''}`}
                 style={{ whiteSpace: 'nowrap' }}
@@ -300,6 +310,13 @@ export const Header: React.FC = () => {
               <ChevronRight size={18} color="#9aa0ae" />
             </Link>
           ))}
+          <Link to="/customize" className="mobile-nav-cat">
+            <span>
+              Customize
+              <span className="nav-badge-new" style={{ marginLeft: 6 }}>NEW</span>
+            </span>
+            <ChevronRight size={18} color="#9aa0ae" />
+          </Link>
           <Link to="/shop" className="mobile-nav-cat">
             <span>All Products</span>
             <ChevronRight size={18} color="#9aa0ae" />

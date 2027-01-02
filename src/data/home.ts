@@ -1,8 +1,5 @@
 import { BrandItem, CategoryTile, HeroSlide } from '../types';
 
-const u = (id: string, w = 640, h = 820) =>
-  `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&h=${h}&q=82`;
-
 export const HERO_SLIDES: HeroSlide[] = [
   {
     id: 'hero-1',
@@ -69,7 +66,7 @@ export const CATEGORY_TILES: CategoryTile[] = [
     id: 'cat-kids',
     label: 'Kids',
     offer: 'MIN 40% OFF',
-    image: u('1519238263530-99bdd11df2ea'),
+    image: '/images/categories/kids/kids-cat.jpg',
     link: '/kids',
     department: 'kids',
   },
@@ -77,7 +74,7 @@ export const CATEGORY_TILES: CategoryTile[] = [
     id: 'cat-beauty',
     label: 'Beauty',
     offer: 'UP TO 40% OFF',
-    image: u('1620916566398-39f1143ab7be'),
+    image: '/images/categories/beauty/beauty-cat.jpg',
     link: '/beauty',
     department: 'beauty',
   },
@@ -96,42 +93,42 @@ export const TOP_BRANDS: BrandItem[] = [
     name: 'ATELIER ROSA',
     tagline: 'Contemporary Western & Resort Wear',
     offer: 'Up to 50% Off',
-    image: u('1595777457583-95e059d581b8', 560, 680),
+    image: '/images/products/women-1.jpg',
     link: '/search?q=ATELIER+ROSA',
   },
   {
     name: 'MAISON NOIR',
     tagline: 'Refined Linens & Smart Casuals',
     offer: 'Min 40% Off',
-    image: u('1602810318383-e386cc2a3ccf', 560, 680),
+    image: '/images/products/men-1.jpg',
     link: '/search?q=MAISON+NOIR',
   },
   {
     name: 'ZARI HOUSE',
     tagline: 'Heirloom Silks & Festive Drapes',
     offer: 'Flat 56% Off',
-    image: u('1610030469983-98e550d6193c', 560, 680),
+    image: '/images/products/women-2.jpg',
     link: '/search?q=ZARI+HOUSE',
   },
   {
     name: 'SIENNA',
     tagline: 'Structured Bags & Leather Goods',
     offer: 'Up to 45% Off',
-    image: u('1584917865442-de89df76afd3', 560, 680),
+    image: '/images/products/acc-1.jpg',
     link: '/search?q=SIENNA',
   },
   {
     name: 'KRONOS',
     tagline: 'Minimalist Precision Timepieces',
     offer: 'Flat 46% Off',
-    image: u('1524592094714-0f0654e20314', 560, 680),
+    image: '/images/products/acc-2.jpg',
     link: '/search?q=KRONOS',
   },
   {
     name: 'LUMIERE BOTANICS',
     tagline: 'Clean Clinical Skincare',
     offer: 'Up to 40% Off',
-    image: u('1620916566398-39f1143ab7be', 560, 680),
+    image: '/images/products/beauty-1.jpg',
     link: '/search?q=LUMIERE+BOTANICS',
   },
 ];

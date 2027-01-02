@@ -8,6 +8,7 @@ dist/
 .env.*.local
 server/.env
 server/.env.local
+server/.data/
 
 # Logs & OS
 *.log

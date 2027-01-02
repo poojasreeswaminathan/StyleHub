@@ -32,10 +32,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
     );
   };
 
+  const isOutOfStock = !product.inStock || product.stockCount <= 0;
+
   const handleQuickAdd = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (!product.inStock) return;
+    if (isOutOfStock) return;
     const defaultSize = product.sizes[0] ?? 'One Size';
     const defaultColor = product.colors[0]?.name ?? 'Default';
     addToCart(product.id, defaultSize, defaultColor, 1);
@@ -59,9 +61,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         />
 
         <div className="product-card-badges">
-          {!product.inStock && <Badge variant="dark">Sold Out</Badge>}
-          {product.inStock && isNew && <Badge variant="solid-primary">New</Badge>}
-          {product.inStock && !isNew && isBestseller && <Badge variant="dark">Bestseller</Badge>}
+          {isOutOfStock && <Badge variant="dark">OUT OF STOCK</Badge>}
+          {!isOutOfStock && isNew && <Badge variant="solid-primary">New</Badge>}
+          {!isOutOfStock && !isNew && isBestseller && <Badge variant="dark">Bestseller</Badge>}
         </div>
 
         <button
@@ -82,10 +84,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
             type="button"
             className="product-quick-bag-btn"
             onClick={handleQuickAdd}
-            disabled={!product.inStock}
+            disabled={isOutOfStock}
           >
             <ShoppingBag size={13} />
-            {product.inStock ? 'Quick Add to Bag' : 'Out of Stock'}
+            {isOutOfStock ? 'OUT OF STOCK' : 'Quick Add to Bag'}
           </button>
         </div>
       </Link>

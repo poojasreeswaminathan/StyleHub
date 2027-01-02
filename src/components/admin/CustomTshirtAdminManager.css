@@ -1,0 +1,491 @@
+.ctadmin-wrap,
+.ctadmin-studio {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ctadmin-top-bar,
+.ctadmin-studio-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: #ffffff;
+  border: 1px solid #eceef2;
+  border-radius: 12px;
+  padding: 16px 20px;
+}
+
+.ctadmin-heading {
+  font-size: 18px;
+  font-weight: 800;
+  color: #1a1d24;
+}
+
+.ctadmin-subheading {
+  font-size: 13px;
+  color: var(--color-ink-muted);
+  margin-top: 2px;
+}
+
+.ctadmin-top-actions,
+.ctadmin-studio-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ctadmin-storage-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 999px;
+}
+
+.ctadmin-storage-badge.is-live {
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+}
+
+.ctadmin-storage-badge.is-fallback {
+  background: #fffbeb;
+  color: #b45309;
+  border: 1px solid #fde68a;
+}
+
+.ctadmin-schema-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #92400e;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.ctadmin-loading,
+.ctadmin-empty {
+  background: #ffffff;
+  border: 1px solid #eceef2;
+  border-radius: 12px;
+  padding: 40px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: var(--color-ink-muted);
+}
+
+.ctadmin-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.ctadmin-product-card {
+  background: #ffffff;
+  border: 1px solid #eceef2;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.ctadmin-card-media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: #f5f6f8;
+}
+
+.ctadmin-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ctadmin-status-pill {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.ctadmin-status-pill.is-published {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.ctadmin-status-pill.is-draft {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.ctadmin-status-pill.is-unpublished {
+  background: #f3f4f6;
+  color: #4b5563;
+}
+
+.ctadmin-card-body {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.ctadmin-card-body h3 {
+  font-size: 15px;
+  font-weight: 700;
+  color: #1a1d24;
+}
+
+.ctadmin-card-desc {
+  font-size: 12px;
+  color: var(--color-ink-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ctadmin-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.ctadmin-card-swatches {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.ctadmin-swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  display: inline-block;
+}
+
+.ctadmin-sizes-label {
+  font-size: 11px;
+  color: var(--color-ink-muted);
+  margin-left: auto;
+}
+
+.ctadmin-card-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid #f3f4f6;
+}
+
+.ctadmin-studio-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.ctadmin-studio-title h2 {
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.ctadmin-studio-title p {
+  font-size: 12px;
+  color: var(--color-ink-muted);
+}
+
+.ctadmin-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #e5e7eb;
+  background: #f9fafb;
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ctadmin-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ctadmin-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  color: #4b5563;
+  border-radius: 10px;
+  padding: 9px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ctadmin-tab.is-active {
+  border-color: #ff3f6c;
+  background: #fff1f4;
+  color: #ff3f6c;
+}
+
+.ctadmin-panel {
+  background: #ffffff;
+  border: 1px solid #eceef2;
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.ctadmin-panel h4 {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1a1d24;
+  margin-bottom: 10px;
+}
+
+.ctadmin-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.ctadmin-span-2 {
+  grid-column: span 2;
+}
+
+.ctadmin-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #374151;
+}
+
+.ctadmin-field input,
+.ctadmin-field textarea,
+.ctadmin-upload-card input,
+.ctadmin-inline-add input,
+.ctadmin-inline-add select {
+  border: 1px solid #d5d8e0;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 13px;
+  color: #1a1d24;
+  background: #ffffff;
+}
+
+.ctadmin-subgrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.ctadmin-upload-card {
+  border: 1px solid #eceef2;
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ctadmin-thumb {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 8px;
+  background: #f3f4f6;
+}
+
+.ctadmin-model-pill {
+  padding: 14px 10px;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  font-size: 12px;
+  word-break: break-all;
+  color: #334155;
+}
+
+.ctadmin-upload-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid #ffd2de;
+  background: #fff1f4;
+  color: #ff3f6c;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ctadmin-divider {
+  height: 1px;
+  background: #eceef2;
+  margin: 18px 0;
+}
+
+.ctadmin-color-chips,
+.ctadmin-size-chips,
+.ctadmin-pill-list,
+.ctadmin-custom-stickers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ctadmin-color-chip,
+.ctadmin-size-chip,
+.ctadmin-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #d5d8e0;
+  background: #ffffff;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ctadmin-color-chip.is-active,
+.ctadmin-size-chip.is-active,
+.ctadmin-pill.is-active {
+  border-color: #ff3f6c;
+  background: #fff1f4;
+  color: #ff3f6c;
+}
+
+.ctadmin-inline-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.ctadmin-check-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ctadmin-side-switch {
+  display: inline-flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.ctadmin-side-switch button {
+  border: 1px solid #d5d8e0;
+  background: #ffffff;
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ctadmin-side-switch button.is-active {
+  border-color: #ff3f6c;
+  background: #ff3f6c;
+  color: #ffffff;
+}
+
+.ctadmin-rules-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.ctadmin-toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid #eceef2;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ctadmin-toggle-row input {
+  accent-color: #ff3f6c;
+}
+
+.ctadmin-sticker-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  background: #f9fafb;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ctadmin-sticker-chip img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
+.ctadmin-sticker-chip button {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: #6b7280;
+}
+
+.ctadmin-delete-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+@media (max-width: 900px) {
+  .ctadmin-form-grid,
+  .ctadmin-subgrid,
+  .ctadmin-rules-grid {
+    grid-template-columns: 1fr;
+  }
+  .ctadmin-span-2 {
+    grid-column: span 1;
+  }
+}

@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useMemo } from 'react';
-import { Coupon } from '../types';
+import { CartItem, Coupon, CustomTshirtData } from '../types';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { INITIAL_COUPONS } from '../data/coupons';
 
@@ -9,10 +9,12 @@ export interface AppliedCoupon {
 }
 
 interface CartContextValue {
-  items: { productId: string; size: string; color: string; quantity: number }[];
+  items: CartItem[];
   itemCount: number;
   appliedCouponCode: string | null;
   addToCart: (productId: string, size: string, color: string, quantity?: number) => void;
+  addCustomToCart: (size: string, color: string, quantity: number, custom: CustomTshirtData) => void;
+  attachSavedDesignId: (customId: string, savedDesignId: string) => void;
   updateQuantity: (productId: string, size: string, color: string, quantity: number) => void;
   updateSize: (productId: string, oldSize: string, color: string, newSize: string) => void;
   removeFromCart: (productId: string, size: string, color: string) => void;
@@ -27,7 +29,7 @@ const CartContext = createContext<CartContextValue | undefined>(undefined);
 const makeKey = (id: string, size: string, color: string) => `${id}__${size}__${color}`;
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [items, setItems] = useLocalStorage<CartContextValue['items']>('stylehub_cart_v1', []);
+  const [items, setItems] = useLocalStorage<CartItem[]>('stylehub_cart_v1', []);
   const [appliedCouponCode, setAppliedCouponCode] = useLocalStorage<string | null>(
     'stylehub_coupon_v1',
     null
@@ -49,6 +51,22 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
         return [...prev, { productId, size, color, quantity: Math.min(10, quantity) }];
       });
+    },
+    [setItems]
+  );
+
+  const addCustomToCart = useCallback(
+    (size: string, color: string, quantity: number, custom: CustomTshirtData) => {
+      setItems((prev) => [
+        ...prev,
+        {
+          productId: custom.customId,
+          size,
+          color,
+          quantity: Math.min(10, Math.max(1, quantity)),
+          custom,
+        },
+      ]);
     },
     [setItems]
   );
@@ -156,6 +174,19 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const removeCoupon = useCallback(() => setAppliedCouponCode(null), [setAppliedCouponCode]);
 
+  const attachSavedDesignId = useCallback(
+    (customId: string, savedDesignId: string) => {
+      setItems((prev) =>
+        prev.map((i) =>
+          i.custom && i.custom.customId === customId
+            ? { ...i, custom: { ...i.custom, savedDesignId } }
+            : i
+        )
+      );
+    },
+    [setItems]
+  );
+
   const itemCount = useMemo(() => items.reduce((sum, i) => sum + i.quantity, 0), [items]);
 
   return (
@@ -165,6 +196,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         itemCount,
         appliedCouponCode,
         addToCart,
+        addCustomToCart,
+        attachSavedDesignId,
         updateQuantity,
         updateSize,
         removeFromCart,

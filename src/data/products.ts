@@ -17,7 +17,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     discountPercent: 45,
     rating: 4.5,
     reviewCount: 1240,
-    images: [u('1602810318383-e386cc2a3ccf'), u('1603252109303-2751441dd157')],
+    images: ['/images/products/men-1.jpg', u('1603252109303-2751441dd157')],
     sizes: ['S', 'M', 'L', 'XL', 'XXL'],
     colors: [
       { name: 'Ivory', hex: '#f4efe6' },
@@ -52,7 +52,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     discountPercent: 44,
     rating: 4.3,
     reviewCount: 842,
-    images: [u('1589310243389-96a5483213a8'), u('1602810318383-e386cc2a3ccf')],
+    images: ['/images/products/men-2.jpg', '/images/products/men-1.jpg'],
     sizes: ['S', 'M', 'L', 'XL'],
     colors: [
       { name: 'Charcoal', hex: '#383c44' },
@@ -82,7 +82,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     discountPercent: 44,
     rating: 4.7,
     reviewCount: 518,
-    images: [u('1507679799987-c73779587ccf'), u('1594938298603-c8148c4dae35'), u('1593030761757-71fae45fa0e7')],
+    images: ['/images/products/men-3.jpg', u('1594938298603-c8148c4dae35'), u('1593030761757-71fae45fa0e7')],
     sizes: ['38', '40', '42', '44'],
     colors: [
       { name: 'Midnight Navy', hex: '#1c2538' },
@@ -112,7 +112,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     discountPercent: 44,
     rating: 4.6,
     reviewCount: 692,
-    images: [u('1521223890158-f9f7c3d5d504'), u('1551028719-00167b16eac5'), u('1591047139829-d91aecb6caea')],
+    images: ['/images/products/men-4.jpg', u('1551028719-00167b16eac5')],
     sizes: ['S', 'M', 'L', 'XL'],
     colors: [
       { name: 'Obsidian Black', hex: '#1b1d20' },
@@ -142,7 +142,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     discountPercent: 47,
     rating: 4.6,
     reviewCount: 2380,
-    images: [u('1521572163474-6864f9cf17ab'), u('1562157873-818bc0726f68')],
+    images: ['/images/products/men-5.jpg', u('1562157873-818bc0726f68')],
     sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
     colors: [
       { name: 'Optic White', hex: '#f7f7f7' },
@@ -173,7 +173,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     discountPercent: 45,
     rating: 4.5,
     reviewCount: 740,
-    images: [u('1548883354-94bcfe321cbb'), u('1591047139829-d91aecb6caea')],
+    images: ['/images/products/men-6.jpg', u('1591047139829-d91aecb6caea')],
     sizes: ['S', 'M', 'L', 'XL', 'XXL'],
     colors: [
       { name: 'Olive Khaki', hex: '#6d694f' },
@@ -204,7 +204,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     discountPercent: 44,
     rating: 4.4,
     reviewCount: 1580,
-    images: [u('1542272604-787c3835535d'), u('1473966968600-fa801b869a1a')],
+    images: ['/images/products/men-7.jpg', u('1473966968600-fa801b869a1a')],
     sizes: ['30', '32', '34', '36', '38'],
     colors: [
       { name: 'Vintage Blue', hex: '#486588' },
@@ -234,7 +234,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     discountPercent: 44,
     rating: 4.6,
     reviewCount: 1125,
-    images: [u('1549298916-b41d501d3772'), u('1542291026-7eec264c27ff'), u('1525966222134-fcfa99b8ae77')],
+    images: ['/images/products/men-8.jpg', u('1542291026-7eec264c27ff'), u('1525966222134-fcfa99b8ae77')],
     sizes: ['UK 7', 'UK 8', 'UK 9', 'UK 10', 'UK 11'],
     colors: [
       { name: 'Chalk White', hex: '#f0eee9' },
@@ -266,7 +266,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     discountPercent: 50,
     rating: 4.7,
     reviewCount: 1940,
-    images: [u('1595777457583-95e059d581b8'), u('1572804013309-59a88b7e92f1'), u('1515372039744-b8f02a3ae446')],
+    images: ['/images/products/women-1.jpg'],
     sizes: ['XS', 'S', 'M', 'L', 'XL'],
     colors: [
       { name: 'Rose Crimson', hex: '#c73a58' },
@@ -296,7 +296,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     discountPercent: 56,
     rating: 4.8,
     reviewCount: 1420,
-    images: [u('1610030469983-98e550d6193c'), u('1617627143750-d86bc21e42bb')],
+    images: ['/images/products/women-2.jpg', u('1617627143750-d86bc21e42bb')],
     sizes: ['Free Size'],
     colors: [
       { name: 'Magenta Gold', hex: '#be185d' },
@@ -326,7 +326,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     discountPercent: 49,
     rating: 4.6,
     reviewCount: 1650,
-    images: [u('1614251056798-0a63eda2bb25'), u('1609505848912-b7c3b8b4beda'), u('1594633312681-425c7b97ccd1')],
+    images: ['/images/products/women-3.jpg'],
     sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
     colors: [
       { name: 'Blush Pink', hex: '#f2b6c2' },
@@ -356,7 +356,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     discountPercent: 42,
     rating: 4.6,
     reviewCount: 620,
-    images: [u('1548624313-0396c75e4b1a'), u('1591369822096-ffd140ec948f'), u('1584273143981-41c073dfe8f8')],
+    images: ['/images/products/women-4.jpg'],
     sizes: ['XS', 'S', 'M', 'L'],
     colors: [
       { name: 'Oatmeal Beige', hex: '#d8cbb8' },
@@ -386,7 +386,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     discountPercent: 43,
     rating: 4.4,
     reviewCount: 785,
-    images: [u('1564257631407-4deb1f99d992'), u('1551163943-3f6a855d1153')],
+    images: ['/images/products/women-5.jpg'],
     sizes: ['XS', 'S', 'M', 'L', 'XL'],
     colors: [
       { name: 'Champagne', hex: '#e8d7be' },
@@ -416,7 +416,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     discountPercent: 45,
     rating: 4.7,
     reviewCount: 412,
-    images: [u('1566174053879-31528523f8ae'), u('1595777457583-95e059d581b8')],
+    images: ['/images/products/women-6.jpg'],
     sizes: ['XS', 'S', 'M', 'L'],
     colors: [
       { name: 'Noir Black', hex: '#171717' },
@@ -446,7 +446,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     discountPercent: 43,
     rating: 4.5,
     reviewCount: 930,
-    images: [u('1539008835657-9e8e9680c956'), u('1485968579580-b6d095142e6e')],
+    images: ['/images/products/women-7.jpg'],
     sizes: ['26', '28', '30', '32', '34'],
     colors: [
       { name: 'Taupe', hex: '#9e8f81' },
@@ -476,7 +476,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     discountPercent: 46,
     rating: 4.4,
     reviewCount: 684,
-    images: [u('1543163521-1bf539c55dd2'), u('1535043934128-cf0b28d52f95'), u('1562273138-f46be4ebdf33')],
+    images: ['/images/products/women-8.jpg', u('1535043934128-cf0b28d52f95')],
     sizes: ['UK 4', 'UK 5', 'UK 6', 'UK 7', 'UK 8'],
     colors: [
       { name: 'Champagne Gold', hex: '#d3b892' },
@@ -508,7 +508,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     discountPercent: 45,
     rating: 4.7,
     reviewCount: 412,
-    images: [u('1519238263530-99bdd11df2ea'), u('1503919545889-aef636e10ad4')],
+    images: ['/images/products/kids-1.jpg'],
     sizes: ['2-3Y', '4-5Y', '6-7Y', '8-9Y', '10-12Y'],
     colors: [
       { name: 'Buttercup', hex: '#f4d97c' },
@@ -538,7 +538,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     discountPercent: 44,
     rating: 4.6,
     reviewCount: 318,
-    images: [u('1514090458221-65bb69cf63e6'), u('1519457431-44ccd64a579b')],
+    images: ['/images/products/kids-2.jpg'],
     sizes: ['3-4Y', '5-6Y', '7-8Y', '9-10Y', '11-12Y'],
     colors: [
       { name: 'Mid Indigo', hex: '#4d6f95' },
@@ -568,7 +568,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     discountPercent: 44,
     rating: 4.5,
     reviewCount: 520,
-    images: [u('1522771930-78848d9293e8'), u('1622290291468-a28f7a7dc6a8')],
+    images: ['/images/products/kids-3.jpg'],
     sizes: ['2-3Y', '4-5Y', '6-7Y', '8-9Y'],
     colors: [
       { name: 'Sky & Cream', hex: '#8fb4d6' },
@@ -598,7 +598,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     discountPercent: 47,
     rating: 4.8,
     reviewCount: 276,
-    images: [u('1503454537195-1dcabb73ffb9'), u('1596870230751-ebdfce98ec42')],
+    images: ['/images/products/kids-4.jpg'],
     sizes: ['2-3Y', '4-5Y', '6-7Y', '8-9Y', '10-12Y'],
     colors: [
       { name: 'Marigold Rose', hex: '#e57c6a' },
@@ -628,7 +628,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     discountPercent: 44,
     rating: 4.4,
     reviewCount: 215,
-    images: [u('1596870230751-ebdfce98ec42'), u('1519238263530-99bdd11df2ea')],
+    images: ['/images/products/kids-5.jpg'],
     sizes: ['4-5Y', '6-7Y', '8-9Y', '10-12Y'],
     colors: [
       { name: 'Warm Sand', hex: '#d7c3a8' },
@@ -658,7 +658,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     discountPercent: 45,
     rating: 4.6,
     reviewCount: 194,
-    images: [u('1503919545889-aef636e10ad4'), u('1522771930-78848d9293e8')],
+    images: ['/images/products/kids-6.jpg'],
     sizes: ['2-3Y', '4-5Y', '6-7Y', '8-9Y'],
     colors: [
       { name: 'Soft Cream', hex: '#f4eee4' },
@@ -690,7 +690,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     discountPercent: 40,
     rating: 4.7,
     reviewCount: 2890,
-    images: [u('1620916566398-39f1143ab7be'), u('1608248543803-ba4f8c70ae0b')],
+    images: ['/images/products/beauty-1.jpg'],
     sizes: ['30ml', '50ml'],
     colors: [{ name: 'Brightening Serum', hex: '#e9c88e' }],
     description:
@@ -717,7 +717,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     discountPercent: 35,
     rating: 4.6,
     reviewCount: 1920,
-    images: [u('1586495777744-4413f21062fa'), u('1596462502278-27bfdc403348')],
+    images: ['/images/products/beauty-2.jpg', u('1596462502278-27bfdc403348')],
     sizes: ['4.2g'],
     colors: [
       { name: 'Rosewood', hex: '#b24b60' },
@@ -748,7 +748,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     discountPercent: 39,
     rating: 4.8,
     reviewCount: 745,
-    images: [u('1541643600914-78b084683601'), u('1592945403244-b3fbafd7f539')],
+    images: ['/images/products/beauty-3.jpg', u('1592945403244-b3fbafd7f539')],
     sizes: ['50ml', '100ml'],
     colors: [{ name: 'Eau De Parfum', hex: '#f3d5dc' }],
     description:
@@ -775,7 +775,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     discountPercent: 38,
     rating: 4.5,
     reviewCount: 980,
-    images: [u('1571781926291-c477ebfd024b'), u('1608248543803-ba4f8c70ae0b')],
+    images: ['/images/products/beauty-4.jpg'],
     sizes: ['50g'],
     colors: [{ name: 'Hydra Cream', hex: '#f1ebe4' }],
     description:
@@ -802,7 +802,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     discountPercent: 41,
     rating: 4.5,
     reviewCount: 610,
-    images: [u('1522335789203-aabd1fc54bc9'), u('1596462502278-27bfdc403348')],
+    images: ['/images/products/beauty-5.jpg', u('1596462502278-27bfdc403348')],
     sizes: ['Standard'],
     colors: [{ name: 'Warm Glow', hex: '#d89b86' }],
     description:
@@ -831,7 +831,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     discountPercent: 45,
     rating: 4.8,
     reviewCount: 1480,
-    images: [u('1584917865442-de89df76afd3'), u('1548036328-c9fa89d128fa'), u('1591561954557-26941169b49e')],
+    images: ['/images/products/acc-1.jpg', u('1548036328-c9fa89d128fa'), u('1591561954557-26941169b49e')],
     sizes: ['One Size'],
     colors: [
       { name: 'Tan Cognac', hex: '#9e623d' },
@@ -861,7 +861,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     discountPercent: 46,
     rating: 4.7,
     reviewCount: 912,
-    images: [u('1524592094714-0f0654e20314'), u('1522312346375-d1a52e2b99b3'), u('1523275335684-37898b6baf30')],
+    images: ['/images/products/acc-2.jpg', u('1522312346375-d1a52e2b99b3'), u('1523275335684-37898b6baf30')],
     sizes: ['38mm', '40mm'],
     colors: [
       { name: 'Rose Gold', hex: '#cfa08e' },
@@ -891,7 +891,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     discountPercent: 47,
     rating: 4.6,
     reviewCount: 730,
-    images: [u('1511499767150-a48a237f0083'), u('1572635196237-14b3f281503f')],
+    images: ['/images/products/acc-3.jpg', u('1572635196237-14b3f281503f')],
     sizes: ['Medium', 'Large'],
     colors: [
       { name: 'Tortoise Amber', hex: '#6c4932' },
@@ -921,7 +921,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     discountPercent: 48,
     rating: 4.7,
     reviewCount: 1090,
-    images: [u('1535632066927-ab7c9ab60908'), u('1599643478518-a784e5dc4c8f'), u('1515562141207-7a88fb7ce338')],
+    images: ['/images/products/acc-4.jpg'],
     sizes: ['One Size'],
     colors: [{ name: '18K Gold', hex: '#d8b263' }],
     description:
@@ -948,7 +948,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     discountPercent: 45,
     rating: 4.5,
     reviewCount: 640,
-    images: [u('1566150905458-1bf1fc113f0d'), u('1584917865442-de89df76afd3')],
+    images: ['/images/products/acc-5.jpg'],
     sizes: ['One Size'],
     colors: [
       { name: 'Rose Blush', hex: '#e0a9b4' },

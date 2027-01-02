@@ -8,27 +8,48 @@ import {
   Plus,
   Trash2,
   RotateCcw,
-  ShieldAlert,
   Pencil,
   BarChart3,
   ReceiptText,
   History,
   ClipboardList,
+  Shirt,
+  LogOut,
+  ShieldCheck,
+  Sparkles,
+  Eye,
+  Boxes,
+  Truck,
 } from 'lucide-react';
-import { Department, OrderStatus, Product } from '../../types';
+import { Department, Order, OrderStatus, Product } from '../../types';
 import { useCatalog } from '../../context/CatalogContext';
 import { useOrders } from '../../context/OrdersContext';
 import { useUI } from '../../context/UIContext';
+import { useAdminAuth } from '../../context/AdminAuthContext';
 import { DEPARTMENT_LABELS, formatDateIN, formatINR } from '../../utils/formatters';
 import { Breadcrumbs } from '../../components/common/Breadcrumbs';
 import { Button } from '../../components/common/Button';
 import { Badge } from '../../components/common/Badge';
 import { Modal } from '../../components/common/Modal';
+import { AdminLoginGate } from '../../components/admin/AdminLoginGate';
+import { CustomTshirtAdminManager } from '../../components/admin/CustomTshirtAdminManager';
+import { CustomerCustomDesignsManager } from '../../components/admin/CustomerCustomDesignsManager';
+import { OrderManagementView } from '../../components/admin/OrderManagementView';
+import { StockManagementView } from '../../components/admin/StockManagementView';
 import { PosBillingView } from './PosBillingPage';
 import { BillingHistoryView } from './BillingHistoryPage';
 import './AdminDashboardPage.css';
 
-export type AdminTab = 'overview' | 'products' | 'orders' | 'pos' | 'billing-history';
+export type AdminTab =
+  | 'overview'
+  | 'products'
+  | 'custom-tshirts'
+  | 'customer-designs'
+  | 'orders'
+  | 'order-management'
+  | 'stock-management'
+  | 'pos'
+  | 'billing-history';
 
 const DEFAULT_FALLBACK_IMG =
   'https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=720&h=960&q=82';
@@ -52,11 +73,14 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
   const { products, addProduct, updateProduct, deleteProduct, resetCatalog } = useCatalog();
   const { orders, updateOrderStatus } = useOrders();
   const { showToast } = useUI();
+  const { admin, logout } = useAdminAuth();
 
   const [tab, setTab] = useState<AdminTab>(initialTab);
   const [billsRefreshSignal, setBillsRefreshSignal] = useState(0);
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Product | null>(null);
+  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  const [focusedDesignId, setFocusedDesignId] = useState<string | null>(null);
 
   useEffect(() => {
     setTab(initialTab);
@@ -66,6 +90,11 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
     setTab(next);
     if (next === 'pos') navigate('/admin/pos');
     else if (next === 'billing-history') navigate('/admin/billing-history');
+    else if (next === 'custom-tshirts') navigate('/admin/custom-tshirts');
+    else if (next === 'customer-designs') navigate('/admin/customer-designs');
+    else if (next === 'orders') navigate('/admin/orders');
+    else if (next === 'order-management') navigate('/admin/order-management');
+    else if (next === 'stock-management') navigate('/admin/stock-management');
     else navigate('/admin');
   };
 
@@ -192,6 +221,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
   };
 
   return (
+    <AdminLoginGate>
     <div className="container admin-page">
       <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Admin Dashboard' }]} />
 
@@ -199,16 +229,27 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
             <h1 style={{ fontSize: 'var(--text-2xl)', fontWeight: 800 }}>STYLEHUB Admin Console</h1>
-            <span className="demo-pill">
-              <ShieldAlert size={12} /> Local State Demo
+            <span className="demo-pill" style={{ background: '#ecfdf5', color: '#047857', borderColor: '#a7f3d0' }}>
+              <ShieldCheck size={12} /> {admin?.email || 'Authorized Admin'}
             </span>
           </div>
           <p style={{ fontSize: 'var(--text-sm)', color: 'var(--color-ink-muted)', marginTop: 4 }}>
-            Changes you make to products & orders update the live storefront immediately.
+            Manage customizable T-shirt products, print areas, store catalog, and orders.
           </p>
         </div>
 
-        <div style={{ display: 'flex', gap: 10 }}>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <Button
+            variant="outline"
+            size="sm"
+            leftIcon={<LogOut size={14} />}
+            onClick={() => {
+              logout();
+              showToast('Signed out of Admin Console', 'info');
+            }}
+          >
+            Sign Out
+          </Button>
           <Button
             variant="outline"
             size="sm"
@@ -246,6 +287,20 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
           </button>
           <button
             type="button"
+            className={`admin-nav-btn ${tab === 'custom-tshirts' ? 'is-active' : ''}`}
+            onClick={() => handleSelectTab('custom-tshirts')}
+          >
+            <Shirt size={17} /> Custom T-Shirts
+          </button>
+          <button
+            type="button"
+            className={`admin-nav-btn ${tab === 'customer-designs' ? 'is-active' : ''}`}
+            onClick={() => handleSelectTab('customer-designs')}
+          >
+            <Sparkles size={17} /> Customer Custom Designs
+          </button>
+          <button
+            type="button"
             className={`admin-nav-btn ${tab === 'orders' ? 'is-active' : ''}`}
             onClick={() => handleSelectTab('orders')}
           >
@@ -266,10 +321,36 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
           >
             <History size={17} /> Billing History
           </button>
+          <div className="admin-sidebar-label" style={{ marginTop: 8 }}>Operations</div>
+          <button
+            type="button"
+            className={`admin-nav-btn ${tab === 'order-management' ? 'is-active' : ''}`}
+            onClick={() => handleSelectTab('order-management')}
+          >
+            <Truck size={17} /> Order Management
+          </button>
+          <button
+            type="button"
+            className={`admin-nav-btn ${tab === 'stock-management' ? 'is-active' : ''}`}
+            onClick={() => handleSelectTab('stock-management')}
+          >
+            <Boxes size={17} /> Stock Management
+          </button>
         </aside>
 
         <div className="admin-main">
-          {tab === 'pos' ? (
+          {tab === 'custom-tshirts' ? (
+            <CustomTshirtAdminManager />
+          ) : tab === 'customer-designs' ? (
+            <CustomerCustomDesignsManager
+              initialDesignId={focusedDesignId}
+              onClearInitialDesign={() => setFocusedDesignId(null)}
+            />
+          ) : tab === 'order-management' ? (
+            <OrderManagementView />
+          ) : tab === 'stock-management' ? (
+            <StockManagementView />
+          ) : tab === 'pos' ? (
             <PosBillingView
               onBillCompleted={() => setBillsRefreshSignal((n) => n + 1)}
             />
@@ -423,12 +504,22 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                 <th>Items</th>
                 <th>Total</th>
                 <th>Status</th>
+                <th>Details</th>
               </tr>
             </thead>
             <tbody>
-              {orders.map((o) => (
+              {orders.map((o) => {
+                const customItems = o.items.filter((i) => i.isCustom || i.savedDesignId);
+                return (
                 <tr key={o.id}>
-                  <td><strong>{o.id}</strong></td>
+                  <td>
+                    <strong>{o.id}</strong>
+                    {customItems.length > 0 && (
+                      <div style={{ fontSize: '11px', color: '#ff3f6c', fontWeight: 700 }}>
+                        {customItems.length} Custom Design{customItems.length > 1 ? 's' : ''}
+                      </div>
+                    )}
+                  </td>
                   <td>
                     {o.address.fullName}
                     <div style={{ fontSize: 'var(--text-xs)', color: 'var(--color-ink-muted)' }}>
@@ -455,8 +546,19 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                       ))}
                     </select>
                   </td>
+                  <td>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      leftIcon={<Eye size={13} />}
+                      onClick={() => setSelectedOrder(o)}
+                    >
+                      View
+                    </Button>
+                  </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         </div>
@@ -534,6 +636,91 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
           </div>
         </form>
       </Modal>
+
+      <Modal
+        isOpen={Boolean(selectedOrder)}
+        onClose={() => setSelectedOrder(null)}
+        title={selectedOrder ? `Order Details · ${selectedOrder.id}` : 'Order Details'}
+      >
+        {selectedOrder && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <div style={{ fontSize: 13, lineHeight: 1.5 }}>
+              <strong>Customer:</strong> {selectedOrder.address.fullName} ({selectedOrder.address.mobile})
+              <br />
+              <strong>Address:</strong> {selectedOrder.address.addressLine}, {selectedOrder.address.locality},{' '}
+              {selectedOrder.address.city}, {selectedOrder.address.state} - {selectedOrder.address.pincode}
+              <br />
+              <strong>Payment:</strong> {selectedOrder.paymentMethod} · <strong>Total:</strong>{' '}
+              {formatINR(selectedOrder.total)}
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {selectedOrder.items.map((item, idx) => (
+                <div
+                  key={`${item.productId}-${idx}`}
+                  style={{
+                    display: 'flex',
+                    gap: 12,
+                    alignItems: 'center',
+                    padding: 10,
+                    border: '1px solid #eceef2',
+                    borderRadius: 10,
+                  }}
+                >
+                  {item.image && (
+                    <img
+                      src={item.image}
+                      alt={item.name}
+                      style={{ width: 54, height: 68, objectFit: 'cover', borderRadius: 6 }}
+                    />
+                  )}
+                  <div style={{ flex: 1, fontSize: 12 }}>
+                    <strong style={{ fontSize: 13 }}>{item.name}</strong>
+                    <div>
+                      Size: {item.size} · Color: {item.color} · Qty: {item.quantity} ·{' '}
+                      {formatINR(item.price)}
+                    </div>
+                    {item.customSummary && (
+                      <div style={{ color: '#ff3f6c', marginTop: 4 }}>
+                        Print Spec: {item.customSummary}
+                      </div>
+                    )}
+                    {item.savedDesignId && (
+                      <div style={{ marginTop: 6, display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <span
+                          style={{
+                            fontSize: 11,
+                            fontWeight: 700,
+                            background: '#ecfdf5',
+                            color: '#047857',
+                            padding: '2px 8px',
+                            borderRadius: 999,
+                          }}
+                        >
+                          Design ID: {item.savedDesignId}
+                        </span>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            const id = item.savedDesignId!;
+                            setSelectedOrder(null);
+                            setFocusedDesignId(id);
+                            handleSelectTab('customer-designs');
+                          }}
+                        >
+                          Inspect Full Design
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </Modal>
     </div>
+    </AdminLoginGate>
   );
 };

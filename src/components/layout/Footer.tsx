@@ -51,6 +51,7 @@ export const Footer: React.FC = () => {
               <li><Link to="/kids">Kids</Link></li>
               <li><Link to="/beauty">Beauty</Link></li>
               <li><Link to="/accessories">Accessories</Link></li>
+              <li><Link to="/customize">Customize T-Shirt</Link></li>
               <li><Link to="/shop?sort=discount">Offers & Sale</Link></li>
             </ul>
           </div>
@@ -106,7 +107,9 @@ export const Footer: React.FC = () => {
         <div className="footer-bottom">
           <p>
             © {new Date().getFullYear()} STYLEHUB Fashion Pvt. Ltd. All rights reserved.{' '}
-            <span style={{ color: '#ffb74d' }}>Frontend Demo Storefront (Local State Only)</span>
+            <span style={{ color: '#b45309', fontWeight: 600 }}>
+              Frontend Demo Storefront (Local State Only)
+            </span>
           </p>
           <div className="footer-badges">
             <span className="footer-pay-pill">UPI</span>

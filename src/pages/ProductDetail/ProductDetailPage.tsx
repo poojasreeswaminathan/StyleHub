@@ -15,7 +15,13 @@ import {
 import { useCatalog } from '../../context/CatalogContext';
 import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
+import { useAuth } from '../../context/AuthContext';
 import { useUI } from '../../context/UIContext';
+import { ProductReview } from '../../types';
+import {
+  fetchProductReviews,
+  submitProductReview,
+} from '../../services/reviewsService';
 import {
   DEPARTMENT_LABELS,
   formatDateIN,
@@ -35,9 +41,10 @@ import './ProductDetailPage.css';
 export const ProductDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
-  const { products, getProductBySlug } = useCatalog();
+  const { products, getProductBySlug, refreshCatalog } = useCatalog();
   const { addToCart } = useCart();
   const { isWishlisted, toggleWishlist } = useWishlist();
+  const { user } = useAuth();
   const { showToast } = useUI();
 
   const product = slug ? getProductBySlug(slug) : undefined;
@@ -53,6 +60,19 @@ export const ProductDetailPage: React.FC = () => {
     null
   );
 
+  // Real Supabase-backed reviews state
+  const [reviews, setReviews] = useState<ProductReview[]>([]);
+  const [averageRating, setAverageRating] = useState<number>(0);
+  const [totalReviews, setTotalReviews] = useState<number>(0);
+  const [reviewsLoading, setReviewsLoading] = useState<boolean>(false);
+  const [hasReviewed, setHasReviewed] = useState<boolean>(false);
+  const [reviewFormOpen, setReviewFormOpen] = useState<boolean>(false);
+  const [reviewRating, setReviewRating] = useState<number>(5);
+  const [reviewTitle, setReviewTitle] = useState<string>('');
+  const [reviewComment, setReviewComment] = useState<string>('');
+  const [reviewError, setReviewError] = useState<string>('');
+  const [submittingReview, setSubmittingReview] = useState<boolean>(false);
+
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
     setActiveImage(0);
@@ -60,7 +80,29 @@ export const ProductDetailPage: React.FC = () => {
     setSelectedColor(product?.colors[0]?.name ?? '');
     setSizeError('');
     setPincodeResult(null);
+    setReviewFormOpen(false);
+    setReviewError('');
   }, [slug, product?.id]);
+
+  useEffect(() => {
+    if (!product) return;
+    let cancelled = false;
+    setReviewsLoading(true);
+    fetchProductReviews(product.id, product.slug, user?.email)
+      .then((res) => {
+        if (cancelled) return;
+        setReviews(res.reviews);
+        setAverageRating(res.averageRating);
+        setTotalReviews(res.totalReviews);
+        setHasReviewed(res.hasReviewed);
+      })
+      .finally(() => {
+        if (!cancelled) setReviewsLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [product?.id, product?.slug, user?.email]);
 
   const similarProducts = useMemo(() => {
     if (!product) return [];
@@ -91,9 +133,10 @@ export const ProductDetailPage: React.FC = () => {
   }
 
   const wishlisted = isWishlisted(product.id);
+  const isOutOfStock = !product.inStock || product.stockCount <= 0;
 
   const handleAddToBag = () => {
-    if (!product.inStock) return;
+    if (isOutOfStock) return;
     if (!selectedSize) {
       setSizeError('Please select a size before adding to bag.');
       return;
@@ -163,12 +206,12 @@ export const ProductDetailPage: React.FC = () => {
 
           <div className="pdp-rating-row">
             <span className="pdp-rating-val">
-              {product.rating.toFixed(1)}
+              {averageRating.toFixed(1)}
               <Star size={13} fill="#0d9468" color="#0d9468" />
             </span>
             <span style={{ color: 'var(--color-border-strong)' }}>|</span>
             <span style={{ color: 'var(--color-ink-secondary)' }}>
-              {product.reviewCount.toLocaleString('en-IN')} Verified Ratings
+              {totalReviews.toLocaleString('en-IN')} Verified Ratings
             </span>
           </div>
 
@@ -241,15 +284,30 @@ export const ProductDetailPage: React.FC = () => {
           </div>
 
           {/* Actions */}
+          {isOutOfStock && (
+            <p
+              style={{
+                fontSize: 'var(--text-xs)',
+                fontWeight: 800,
+                color: 'var(--color-danger)',
+                marginBottom: '0.5rem',
+                textTransform: 'uppercase',
+                letterSpacing: '0.05em',
+              }}
+              role="status"
+            >
+              Out of Stock
+            </p>
+          )}
           <div className="pdp-actions">
             <Button
               size="lg"
               fullWidth
-              disabled={!product.inStock}
+              disabled={isOutOfStock}
               leftIcon={<ShoppingBag size={18} />}
               onClick={handleAddToBag}
             >
-              {product.inStock ? 'Add to Bag' : 'Out of Stock'}
+              {isOutOfStock ? 'Out of Stock' : 'Add to Bag'}
             </Button>
             <Button
               size="lg"
@@ -380,53 +438,154 @@ export const ProductDetailPage: React.FC = () => {
           <div>
             <h2 className="section-title">Ratings & Reviews</h2>
             <p className="section-subtitle">
-              Average {product.rating.toFixed(1)}/5 based on{' '}
-              {product.reviewCount.toLocaleString('en-IN')} buyer ratings
+              Average {averageRating.toFixed(1)}/5 based on{' '}
+              {totalReviews.toLocaleString('en-IN')} buyer ratings
             </p>
           </div>
-          <Button variant="outline" onClick={() => navigate('/profile?tab=orders')}>
-            View My Orders
-          </Button>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            {!hasReviewed && (
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setReviewError('');
+                  setReviewFormOpen((v) => !v);
+                }}
+              >
+                {reviewFormOpen ? 'Cancel Review' : 'Write a Review'}
+              </Button>
+            )}
+            <Button variant="outline" onClick={() => navigate('/profile?tab=orders')}>
+              View My Orders
+            </Button>
+          </div>
         </div>
 
-        {(product.reviews ?? [
-          {
-            id: 'default-1',
-            author: 'Priya Verma',
-            rating: 5,
-            date: '2026-12-06',
-            title: 'Loved the quality & finish',
-            comment: 'True to size and arrived neatly packed within 3 days. Worth every rupee!',
-            verified: true,
-          },
-          {
-            id: 'default-2',
-            author: 'Vikram Rao',
-            rating: 4,
-            date: '2026-11-29',
-            title: 'Great value at this price',
-            comment: 'Exact same color as shown in pictures. Very comfortable fabric.',
-            verified: true,
-          },
-        ]).map((rev) => (
-          <div key={rev.id} className="pdp-review-card">
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <RatingStars rating={rev.rating} />
-                <strong style={{ fontSize: 'var(--text-sm)' }}>{rev.title}</strong>
+        {reviewFormOpen && (
+          <form
+            className="pdp-review-card"
+            style={{ marginBottom: '1rem' }}
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (!product) return;
+              setReviewError('');
+              if (!user?.email) {
+                setReviewError('Please sign in with your customer account to submit a review.');
+                return;
+              }
+              setSubmittingReview(true);
+              const res = await submitProductReview({
+                productId: product.id,
+                productSlug: product.slug,
+                productName: product.name,
+                customerName: user.name,
+                customerEmail: user.email,
+                rating: reviewRating,
+                title: reviewTitle.trim(),
+                comment: reviewComment.trim(),
+              });
+              setSubmittingReview(false);
+              if (!res.ok || !res.review) {
+                setReviewError(res.error || 'Unable to submit review.');
+                return;
+              }
+              setReviews((prev) => [res.review!, ...prev]);
+              setAverageRating(res.averageRating ?? reviewRating);
+              setTotalReviews(res.totalReviews ?? totalReviews + 1);
+              setHasReviewed(true);
+              setReviewFormOpen(false);
+              setReviewTitle('');
+              setReviewComment('');
+              refreshCatalog().catch(() => {});
+              showToast('Thank you! Your verified review has been saved.', 'success');
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10, flexWrap: 'wrap', gap: 8 }}>
+              <strong style={{ fontSize: 'var(--text-sm)' }}>Write a Verified Buyer Review</strong>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <button
+                    key={star}
+                    type="button"
+                    onClick={() => setReviewRating(star)}
+                    aria-label={`Rate ${star} stars`}
+                    style={{ padding: 2 }}
+                  >
+                    <Star
+                      size={18}
+                      fill={star <= reviewRating ? '#f59e0b' : 'none'}
+                      color={star <= reviewRating ? '#f59e0b' : '#cbd5e1'}
+                    />
+                  </button>
+                ))}
               </div>
-              <span style={{ fontSize: 'var(--text-xs)', color: 'var(--color-ink-muted)' }}>
-                {formatDateIN(rev.date)}
-              </span>
             </div>
-            <p style={{ fontSize: 'var(--text-sm)', color: 'var(--color-ink-secondary)' }}>
-              {rev.comment}
-            </p>
-            <p style={{ fontSize: 'var(--text-xs)', color: 'var(--color-ink-muted)', marginTop: 6 }}>
-              {rev.author} {rev.verified && '· Verified Buyer'}
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <input
+                type="text"
+                className="form-input"
+                placeholder="Review headline (e.g., Great fabric & fit)"
+                maxLength={100}
+                value={reviewTitle}
+                onChange={(e) => setReviewTitle(e.target.value)}
+                required
+              />
+              <textarea
+                rows={3}
+                className="form-textarea"
+                placeholder="Share your experience with this product..."
+                maxLength={600}
+                value={reviewComment}
+                onChange={(e) => setReviewComment(e.target.value)}
+                required
+              />
+              {reviewError && (
+                <p style={{ fontSize: 'var(--text-xs)', color: 'var(--color-danger)', fontWeight: 600 }} role="alert">
+                  {reviewError}
+                </p>
+              )}
+              <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                <Button type="submit" disabled={submittingReview}>
+                  {submittingReview ? 'Submitting...' : 'Submit Review'}
+                </Button>
+              </div>
+            </div>
+          </form>
+        )}
+
+        {reviewsLoading ? (
+          <div className="pdp-review-card">
+            <p style={{ fontSize: 'var(--text-sm)', color: 'var(--color-ink-muted)' }}>
+              Loading customer reviews...
             </p>
           </div>
-        ))}
+        ) : reviews.length === 0 ? (
+          <div className="pdp-review-card">
+            <p style={{ fontSize: 'var(--text-sm)', color: 'var(--color-ink-muted)' }}>
+              No reviews yet. Be the first to review this product!
+            </p>
+          </div>
+        ) : (
+          reviews.map((rev) => (
+            <div key={rev.id} className="pdp-review-card">
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <RatingStars rating={rev.rating} />
+                  <strong style={{ fontSize: 'var(--text-sm)' }}>{rev.title}</strong>
+                </div>
+                <span style={{ fontSize: 'var(--text-xs)', color: 'var(--color-ink-muted)' }}>
+                  {formatDateIN(rev.date)}
+                </span>
+              </div>
+              <p style={{ fontSize: 'var(--text-sm)', color: 'var(--color-ink-secondary)' }}>
+                {rev.comment}
+              </p>
+              <p style={{ fontSize: 'var(--text-xs)', color: 'var(--color-ink-muted)', marginTop: 6 }}>
+                {rev.author} {rev.verified && '· Verified Buyer'}
+              </p>
+            </div>
+          ))
+        )}
       </section>
 
       {/* Similar Products */}

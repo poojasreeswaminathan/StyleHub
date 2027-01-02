@@ -5,6 +5,7 @@ import { CatalogProvider } from './context/CatalogContext';
 import { CartProvider } from './context/CartContext';
 import { WishlistProvider } from './context/WishlistContext';
 import { AuthProvider } from './context/AuthContext';
+import { AdminAuthProvider } from './context/AdminAuthContext';
 import { OrdersProvider } from './context/OrdersContext';
 import { Layout } from './components/layout/Layout';
 import { HomePage } from './pages/Home/HomePage';
@@ -17,6 +18,7 @@ import { AuthPage } from './pages/Auth/AuthPage';
 import { ProfilePage } from './pages/Profile/ProfilePage';
 import { AdminDashboardPage } from './pages/Admin/AdminDashboardPage';
 import { AboutPage } from './pages/About/AboutPage';
+import { CustomizePage } from './pages/Customize/CustomizePage';
 import { NotFoundPage } from './pages/NotFound/NotFoundPage';
 
 
@@ -27,7 +29,8 @@ export const App: React.FC = () => {
       <UIProvider>
         <CatalogProvider>
           <AuthProvider>
-            <OrdersProvider>
+            <AdminAuthProvider>
+              <OrdersProvider>
               <WishlistProvider>
                 <CartProvider>
                   <Layout>
@@ -48,15 +51,22 @@ export const App: React.FC = () => {
                       <Route path="/signup" element={<AuthPage mode="signup" />} />
                       <Route path="/profile" element={<ProfilePage />} />
                       <Route path="/admin" element={<AdminDashboardPage />} />
+                      <Route path="/admin/custom-tshirts" element={<AdminDashboardPage initialTab="custom-tshirts" />} />
+                      <Route path="/admin/customer-designs" element={<AdminDashboardPage initialTab="customer-designs" />} />
+                      <Route path="/admin/orders" element={<AdminDashboardPage initialTab="orders" />} />
+                      <Route path="/admin/order-management" element={<AdminDashboardPage initialTab="order-management" />} />
+                      <Route path="/admin/stock-management" element={<AdminDashboardPage initialTab="stock-management" />} />
                       <Route path="/admin/pos" element={<AdminDashboardPage initialTab="pos" />} />
                       <Route path="/admin/billing-history" element={<AdminDashboardPage initialTab="billing-history" />} />
                       <Route path="/about" element={<AboutPage />} />
+                      <Route path="/customize" element={<CustomizePage />} />
                       <Route path="*" element={<NotFoundPage />} />
                     </Routes>
                   </Layout>
                 </CartProvider>
               </WishlistProvider>
             </OrdersProvider>
+            </AdminAuthProvider>
           </AuthProvider>
         </CatalogProvider>
       </UIProvider>
